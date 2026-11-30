@@ -45,7 +45,9 @@ components:
             How many reminders came before this message: 0 for `appliance finished`, 1 for the
             first `appliance reminder`, and for `appliance acknowledged` the number that had
             been sent. For a `garage gate open ...` event 0 is the first message and 1 its first repeat. A
-            `load shedding ...` event is never repeated and carries 0.
+            `load shedding ...` event is never repeated and carries 0. For `room opening open cold` 0 is the first
+            message and 1 its first repeat (the publisher stops repeating at 10); `room opening closed` carries 0,
+            as `garage gate closed` does.
           minimum: 0
           maximum: 10
         acknowledgePath:
@@ -85,15 +87,16 @@ components:
           type: string
           format: date-time
           description: >-
-            Since when the garage gate is open, in the local time of the house (since 1.23.0) - for the three
-            `garage gate open ...` events and for `garage gate closed` (how long it stood open is told from it and
+            Since when the garage gate or the opening of a room is open, in the local time of the house (since
+            1.23.0) - for the three `garage gate open ...` events and `garage gate closed`, and (since 1.28.0) for
+            `room opening open cold` and `room opening closed` (how long it stood open is told from it and
             `occurredAt`); left out for every other event.
         temperature:
           type: number
           format: double
           description: >-
-            The temperature outside the house in degrees Celsius (since 1.23.0) - for `garage gate open cold` the
-            reading that made it an alarm; left out for every other event.
+            The temperature outside the house in degrees Celsius (since 1.23.0) - for `garage gate open cold` and
+            (since 1.28.0) `room opening open cold` the reading that made it an alarm; left out for every other event.
           minimum: -60
           maximum: 60
           example: 7.5
@@ -138,7 +141,11 @@ components:
         the registry that tells the grid (the SOLAX), and `devices` names the loads: `load shedding started` (the
         loads kept off so that the battery lasts, those cut named), `load shedding device running` (a load still at
         work that the household should switch off) and `load shedding over` (the grid back for long enough, the
-        loads switched back on).
+        loads switched back on). `room opening open cold` and `room opening closed` (since 1.28.0, HAS-545) are
+        published by heating-service about an opening sensor of a room - a window or a door; the subject is the
+        sensor of the registry and `room` names its room: `room opening open cold` (an alarm - it stands open while
+        it is cold outside, with `openSince` and `temperature`, its repeats counted in `reminder`, 0 for the first)
+        and `room opening closed` (the end of that alarm, with `openSince`). A garage gate keeps its own events.
       enum:
         - "appliance finished"
         - "appliance reminder"
@@ -156,6 +163,8 @@ components:
         - "load shedding started"
         - "load shedding device running"
         - "load shedding over"
+        - "room opening open cold"
+        - "room opening closed"
 
     GateOpenSource:
       type: string

@@ -151,6 +151,13 @@ the org's `organization.md`; this file holds what is specific to this repository
   about: plugs of the configuration of energy-service, no subject of the registry. A list, not a set (no
   `uniqueItems`); like every array it starts empty and is left out of the JSON then. notification-service (HAS-522)
   reads the events before energy-service publishes them (HAS-525). They carry `reminder` 0: never repeated.
+- **A room opening left open in the cold** (1.28.0, HAS-545, epic HAS-543): `HouseholdEvent` gains
+  `room opening open cold` (an alarm) and `room opening closed` (its end) - an opening sensor of a room (a window or
+  a door, first the door of sanctum) standing open while it is cold outside, published by heating-service; the
+  garage gate keeps its own events, which are worded as a gate. No new field: the payload uses `subject` (the registry
+  name of the sensor), `deviceId`, `room` (1.24.0), `openSince` and `temperature` (1.23.0), and `reminder` 0-10 - the
+  publisher stops repeating at 10. notification-service (HAS-546) reads the events before heating-service publishes
+  them (HAS-547).
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):

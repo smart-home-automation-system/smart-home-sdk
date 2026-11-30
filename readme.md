@@ -44,7 +44,9 @@ and their household events (`HouseholdEvent.FIRE_ALARM`, `FIRE_ALARM_OVER`, `Hou
 1.25.0 - the entrance panel as a source of an opening of the gate (`GateOpenSource.PANEL`), and - since 1.26.0 -
 the permission to unhang the amplifier (`MemberPermission.AMPLIFIER_UNLOCK`), and - since 1.27.0 - the household
 events of load shedding during a grid outage (`HouseholdEvent.LOAD_SHEDDING_STARTED`, `LOAD_SHEDDING_DEVICE_RUNNING`,
-`LOAD_SHEDDING_OVER`, `HouseholdNotification.devices`).
+`LOAD_SHEDDING_OVER`, `HouseholdNotification.devices`), and - since 1.28.0 - the household events of a room opening
+(a window or a door) left open while it is cold outside (`HouseholdEvent.ROOM_OPENING_OPEN_COLD`,
+`ROOM_OPENING_CLOSED`), published by heating-service and read first by notification-service.
 
 Current consumers: `aircon-service`, `amx-service`, `appliance-service`, `blinds-service`, `boiler-service`,
 `database-service`, `energy-service`, `gate-service`, `heating-service`, `light-service`, `notification-service`,
@@ -59,7 +61,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>smart-home-sdk</artifactId>
-    <version>1.27.0</version>
+    <version>1.28.0</version>
 </dependency>
 ```
 

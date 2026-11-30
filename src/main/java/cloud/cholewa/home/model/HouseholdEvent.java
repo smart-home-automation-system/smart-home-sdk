@@ -20,7 +20,9 @@ public enum HouseholdEvent {
     FIRE_ALARM_OVER("fire alarm over"),
     LOAD_SHEDDING_STARTED("load shedding started"),
     LOAD_SHEDDING_DEVICE_RUNNING("load shedding device running"),
-    LOAD_SHEDDING_OVER("load shedding over");
+    LOAD_SHEDDING_OVER("load shedding over"),
+    ROOM_OPENING_OPEN_COLD("room opening open cold"),
+    ROOM_OPENING_CLOSED("room opening closed");
 
     private String value;
 
