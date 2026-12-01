@@ -158,6 +158,14 @@ the org's `organization.md`; this file holds what is specific to this repository
   name of the sensor), `deviceId`, `room` (1.24.0), `openSince` and `temperature` (1.23.0), and `reminder` 0-10 - the
   publisher stops repeating at 10. notification-service (HAS-546) reads the events before heating-service publishes
   them (HAS-547).
+- **The driveway gate left open** (1.29.0, HAS-550, epic HAS-548): `HouseholdEvent` gains `driveway gate open long`
+  (the one alarm - the gate open for long, whoever is or is not at home; no cold and no empty-house event) and
+  `driveway gate closed` (its end, `reminder` 0) - events of their own, so that notification-service words the driveway
+  gate and never a garage gate. No new field: `subject` (the gate of the registry), `deviceId`, `openSince` and
+  `reminder` 0-10 - the publisher stops repeating at 10. A `gate` with `openingSensors` is now a gate whose state is
+  known - a garage gate or the driveway gate; which one is the driveway gate is the rule of gate-service (the room of
+  the registry), no longer "the gate without sensors" (the description of the list only). notification-service
+  (HAS-551) reads the events before gate-service publishes them (HAS-552..554).
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):

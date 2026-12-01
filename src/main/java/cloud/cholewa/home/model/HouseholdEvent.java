@@ -22,7 +22,9 @@ public enum HouseholdEvent {
     LOAD_SHEDDING_DEVICE_RUNNING("load shedding device running"),
     LOAD_SHEDDING_OVER("load shedding over"),
     ROOM_OPENING_OPEN_COLD("room opening open cold"),
-    ROOM_OPENING_CLOSED("room opening closed");
+    ROOM_OPENING_CLOSED("room opening closed"),
+    DRIVEWAY_GATE_OPEN_LONG("driveway gate open long"),
+    DRIVEWAY_GATE_CLOSED("driveway gate closed");
 
     private String value;
 
