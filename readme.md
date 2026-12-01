@@ -46,7 +46,9 @@ the permission to unhang the amplifier (`MemberPermission.AMPLIFIER_UNLOCK`), an
 events of load shedding during a grid outage (`HouseholdEvent.LOAD_SHEDDING_STARTED`, `LOAD_SHEDDING_DEVICE_RUNNING`,
 `LOAD_SHEDDING_OVER`, `HouseholdNotification.devices`), and - since 1.28.0 - the household events of a room opening
 (a window or a door) left open while it is cold outside (`HouseholdEvent.ROOM_OPENING_OPEN_COLD`,
-`ROOM_OPENING_CLOSED`), published by heating-service and read first by notification-service.
+`ROOM_OPENING_CLOSED`), published by heating-service and read first by notification-service, and - since 1.29.0 -
+the household events of the driveway gate left open (`HouseholdEvent.DRIVEWAY_GATE_OPEN_LONG`, `DRIVEWAY_GATE_CLOSED`),
+published by gate-service and read first by notification-service.
 
 Current consumers: `aircon-service`, `amx-service`, `appliance-service`, `blinds-service`, `boiler-service`,
 `database-service`, `energy-service`, `gate-service`, `heating-service`, `light-service`, `notification-service`,
@@ -61,7 +63,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>smart-home-sdk</artifactId>
-    <version>1.28.0</version>
+    <version>1.29.0</version>
 </dependency>
 ```
 
@@ -203,7 +205,7 @@ and the dashboard read it.
 | `lightKind` | `LightKind` | lights only: `relay`, `dimmer`, `rgbw` |
 | `placement` | `BlindsPlacement` | blinds only: `external`, `internal` |
 | `positioning` | `Boolean` | blinds only, **no default** |
-| `openingSensors` | `List<Long>` | blinds (since 1.11.0): the registry ids of the `opening sensor`s of the window, none when the window has no sensor; a gate (since 1.23.0): the sensors on the gate itself - a gate with them is a garage gate whose state is known |
+| `openingSensors` | `List<Long>` | blinds (since 1.11.0): the registry ids of the `opening sensor`s of the window, none when the window has no sensor; a gate (since 1.23.0): the sensors on the gate itself - a gate with them is a gate whose state is known, a garage gate or (since 1.29.0) the driveway gate |
 | `appliance` | `ApplianceSettings` | appliances only (since 1.13.0): how a cycle is read from the power draw and how the household is reminded |
 | `inverter` | `InverterBinding` | inverters only (since 1.15.0): the brand, the serial number and how the inverter is reached |
 | `gree` | `GreeBinding` | Gree air conditioners only (since 1.18.0): the address and the MAC of the unit |
@@ -246,8 +248,10 @@ What a consumer has to know:
   an older release only ignores the field (the mapper of Spring Boot ignores unknown properties;
   a mapper built by hand has to be told to).
 - **A gate carries `openingSensors` too** (since 1.23.0, HAS-470): the sensors on the gate itself. A `gate`
-  with sensors is a garage gate - its state (open, closed) is known, and gate-service watches how long it
-  stands open; a `gate` without one is opened blind (the driveway gate). No new field, so a reader changes
+  with sensors is a gate whose state (open, closed) is known, and gate-service watches how long it
+  stands open; a `gate` without one is opened blind. Since 1.29.0 (HAS-550) the driveway gate carries a sensor
+  too: which `gate` is the driveway gate is the rule of gate-service (the room of the registry), not "the gate
+  without sensors" - the description of the list changed, not the model. No new field, so a reader changes
   nothing; the rule "only blinds carry the list" becomes "only blinds and gates" in the registry
   (`database-service`, and the copy of its rules in the dashboard) - both move before a gate with sensors is
   stored. What holds for blinds holds here: a whole-device write that leaves the list out removes the link.
@@ -447,16 +451,16 @@ channel, SMS and Web Push. **No text travels in the payload.**
 
 | Field | Type | Notes |
 |---|---|---|
-| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector) |
+| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector), `load shedding started`, `load shedding device running` and `load shedding over` (since 1.27.0 - the loads kept off while the house runs on the battery, published by energy-service; the subject is the inverter that tells the grid), `room opening open cold` and `room opening closed` (since 1.28.0 - a window or a door of a room left open while it is cold outside, an alarm, and its end; published by heating-service, the subject is the opening sensor), `driveway gate open long` and `driveway gate closed` (since 1.29.0 - the driveway gate left open for long, the one alarm of that gate whoever is or is not at home, and its end; published by gate-service, the subject is the driveway `gate`, never a garage gate) |
 | `subject` | `String`, 3-50 | required; the name of the device as the registry has it |
 | `deviceId` | `Long`, from 1 | required; the id of the device in the registry |
 | `occurredAt` | `LocalDateTime` | required; a local date-time of the house, like `DeviceEvent.at` |
-| `reminder` | `Integer`, 0-10 | required; the reminders before this message - 0 for `appliance finished`, and for `appliance acknowledged` the number that had been sent; for a `garage gate open ...` event 0 is the first message and 1 its first repeat, so its publisher stops repeating at 10 |
+| `reminder` | `Integer`, 0-10 | required; the reminders before this message - 0 for `appliance finished`, and for `appliance acknowledged` the number that had been sent; for a `garage gate open ...` event, `room opening open cold` and `driveway gate open long` 0 is the first message and 1 its first repeat, so its publisher stops repeating at 10; their closing events carry 0 |
 | `acknowledgePath` | `String`, up to 200 | optional; the path of the application where the household acknowledges it - segments of letters, digits, `-` and `_` only, so no host, `//`, `..` or query |
 | `member` | `String`, 3-50 | optional (since 1.14.0); the household member who did it, by their registry name - for `appliance acknowledged` who acknowledged it in the application. Information for the message, not a proof of the chore |
 | `pm10`, `pm25` | `Integer`, from 0 | optional (since 1.21.0); the PM10 and PM2.5 outside in ug/m3 the smog message quotes - the reading that opened the episode for `smog warning`, the one that closed it for `smog over`; left out for every other event |
 | `source` | `GateOpenSource` | optional (since 1.22.0); where the gate was opened from - `screen` (the indoor screen of the intercom), `dashboard` (the application, with the `member` who opened it) or `panel` (the entrance panel at the door, since 1.25.0); for `gate opened` only |
-| `openSince` | `LocalDateTime` | optional (since 1.23.0); since when the garage gate is open, a local date-time of the house - for the `garage gate open ...` events and `garage gate closed`; left out for every other event |
+| `openSince` | `LocalDateTime` | optional (since 1.23.0); since when the gate or the opening is open, a local date-time of the house - for the `garage gate open ...` events and `garage gate closed`, `room opening open cold` / `room opening closed` (since 1.28.0) and `driveway gate open long` / `driveway gate closed` (since 1.29.0); left out for every other event |
 | `temperature` | `Double`, -60 to 60 | optional (since 1.23.0); the temperature outside in degrees Celsius that made `garage gate open cold` an alarm; left out for every other event |
 | `room` | `RoomName` | optional (since 1.24.0); the room of the detector of a `fire alarm` / `fire alarm over`, so that notification-service words it without reading the registry; left out for every other event |
 
@@ -473,7 +477,8 @@ before gate-service publishes them (HAS-452). And for the four events of a garag
 notification-service (HAS-472) words them before gate-service publishes them (HAS-475). And for the fire alarm
 (1.24.0, HAS-456): notification-service (HAS-462) words it before safety-service publishes it (HAS-461). And for
 the source `panel` (1.25.0, HAS-480): notification-service (HAS-481) reads it before gate-service publishes it (HAS-483) -
-`GateOpenSource.fromValue` throws on a value it does not know, so an older reader refuses the whole `gate opened`.
+`GateOpenSource.fromValue` throws on a value it does not know, so an older reader refuses the whole `gate opened`. And for the two events of the driveway gate (1.29.0, HAS-550):
+notification-service (HAS-551) words them before gate-service publishes them (HAS-552..554).
 
 ```json
 {"event":"smog warning","subject":"Air quality sensor","deviceId":145,"occurredAt":"2026-11-12T18:20:00",
@@ -488,6 +493,11 @@ the source `panel` (1.25.0, HAS-480): notification-service (HAS-481) reads it be
 ```json
 {"event":"garage gate open cold","subject":"Garage gate left","deviceId":903,"occurredAt":"2026-11-18T18:45:00",
  "reminder":0,"openSince":"2026-11-18T18:30:00","temperature":7.5}
+```
+
+```json
+{"event":"driveway gate open long","subject":"Gate","deviceId":902,"occurredAt":"2026-12-02T08:40:00",
+ "reminder":0,"openSince":"2026-12-02T08:30:00"}
 ```
 
 ### Push subscription: a browser of a household member
