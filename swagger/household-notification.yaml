@@ -47,7 +47,8 @@ components:
             been sent. For a `garage gate open ...` event 0 is the first message and 1 its first repeat. A
             `load shedding ...` event is never repeated and carries 0. For `room opening open cold` 0 is the first
             message and 1 its first repeat (the publisher stops repeating at 10); `room opening closed` carries 0,
-            as `garage gate closed` does.
+            as `garage gate closed` does. The same for `driveway gate open long` and `driveway gate closed` (since
+            1.29.0).
           minimum: 0
           maximum: 10
         acknowledgePath:
@@ -87,10 +88,11 @@ components:
           type: string
           format: date-time
           description: >-
-            Since when the garage gate or the opening of a room is open, in the local time of the house (since
-            1.23.0) - for the three `garage gate open ...` events and `garage gate closed`, and (since 1.28.0) for
-            `room opening open cold` and `room opening closed` (how long it stood open is told from it and
-            `occurredAt`); left out for every other event.
+            Since when the gate or the opening of a room is open, in the local time of the house (since
+            1.23.0) - for the three `garage gate open ...` events and `garage gate closed`, (since 1.28.0) for
+            `room opening open cold` and `room opening closed`, and (since 1.29.0) for `driveway gate open long`
+            and `driveway gate closed` (how long it stood open is told from it and `occurredAt`); left out for
+            every other event.
         temperature:
           type: number
           format: double
@@ -146,6 +148,11 @@ components:
         sensor of the registry and `room` names its room: `room opening open cold` (an alarm - it stands open while
         it is cold outside, with `openSince` and `temperature`, its repeats counted in `reminder`, 0 for the first)
         and `room opening closed` (the end of that alarm, with `openSince`). A garage gate keeps its own events.
+        `driveway gate open long` and `driveway gate closed` (since 1.29.0, HAS-550) are published by gate-service
+        about the driveway gate - the subject is that `gate` of the registry, never a garage gate:
+        `driveway gate open long` (the one alarm - it stands open for long, whoever is or is not at home, with
+        `openSince`, its repeats counted in `reminder`, 0 for the first) and `driveway gate closed` (the end of
+        that alarm, with `openSince`, `reminder` 0). The driveway gate has no cold and no empty-house event.
       enum:
         - "appliance finished"
         - "appliance reminder"
@@ -165,6 +172,8 @@ components:
         - "load shedding over"
         - "room opening open cold"
         - "room opening closed"
+        - "driveway gate open long"
+        - "driveway gate closed"
 
     GateOpenSource:
       type: string
