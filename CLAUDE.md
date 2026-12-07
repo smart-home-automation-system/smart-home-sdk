@@ -19,6 +19,8 @@ the org's `organization.md`; this file holds what is specific to this repository
   `src/main/java/cloud/cholewa/home/model`. **The generated classes are committed**: after a
   schema change run `mvn verify` and commit the result together with the schema. Never edit a
   generated class by hand - the next build overwrites it (`mvn clean` deletes the folder).
+- **Line endings are LF** (`.gitattributes`, `.editorconfig`, HAS-565): the formatter and the import sorter are set to
+  `lineEnding` `LF` - their default `AUTO` wrote CRLF on Windows, and every generated class then showed as changed.
 - A change to a template changes **every** generated class: check `git diff` on the models
   that were not meant to change.
 - Tests (`src/test`) are plain JUnit on the generated classes - they pin what consumers rely
@@ -166,6 +168,12 @@ the org's `organization.md`; this file holds what is specific to this repository
   known - a garage gate or the driveway gate; which one is the driveway gate is the rule of gate-service (the room of
   the registry), no longer "the gate without sensors" (the description of the list only). notification-service
   (HAS-551) reads the events before gate-service publishes them (HAS-552..554).
+- **A load cut after its work** (1.30.0, HAS-565, epic HAS-520): `HouseholdEvent` gains `load shedding device cut`
+  (`LOAD_SHEDDING_DEVICE_CUT`), the fourth load shedding event beside the three of 1.27.0 - a load named in a
+  `load shedding device running` message of the episode was cut once its work finished. Same subject (the SOLAX) and
+  the existing `devices` (the loads cut in one pass together, each once an episode); no new field, `reminder` 0. A
+  load cut at once or switched off by hand is not told. notification-service (HAS-566) reads the event before
+  energy-service publishes it (HAS-567).
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):
