@@ -48,7 +48,9 @@ events of load shedding during a grid outage (`HouseholdEvent.LOAD_SHEDDING_STAR
 (a window or a door) left open while it is cold outside (`HouseholdEvent.ROOM_OPENING_OPEN_COLD`,
 `ROOM_OPENING_CLOSED`), published by heating-service and read first by notification-service, and - since 1.29.0 -
 the household events of the driveway gate left open (`HouseholdEvent.DRIVEWAY_GATE_OPEN_LONG`, `DRIVEWAY_GATE_CLOSED`),
-published by gate-service and read first by notification-service.
+published by gate-service and read first by notification-service, and - since 1.30.0 - the household event of a
+load cut after its work during a load shedding (`HouseholdEvent.LOAD_SHEDDING_DEVICE_CUT`), published by
+energy-service and read first by notification-service.
 
 Current consumers: `aircon-service`, `amx-service`, `appliance-service`, `blinds-service`, `boiler-service`,
 `database-service`, `energy-service`, `gate-service`, `heating-service`, `light-service`, `notification-service`,
@@ -63,7 +65,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>smart-home-sdk</artifactId>
-    <version>1.29.0</version>
+    <version>1.30.0</version>
 </dependency>
 ```
 
@@ -451,7 +453,7 @@ channel, SMS and Web Push. **No text travels in the payload.**
 
 | Field | Type | Notes |
 |---|---|---|
-| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector), `load shedding started`, `load shedding device running` and `load shedding over` (since 1.27.0 - the loads kept off while the house runs on the battery, published by energy-service; the subject is the inverter that tells the grid), `room opening open cold` and `room opening closed` (since 1.28.0 - a window or a door of a room left open while it is cold outside, an alarm, and its end; published by heating-service, the subject is the opening sensor), `driveway gate open long` and `driveway gate closed` (since 1.29.0 - the driveway gate left open for long, the one alarm of that gate whoever is or is not at home, and its end; published by gate-service, the subject is the driveway `gate`, never a garage gate) |
+| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector), `load shedding started`, `load shedding device running` and `load shedding over` (since 1.27.0 - the loads kept off while the house runs on the battery, published by energy-service; the subject is the inverter that tells the grid), `room opening open cold` and `room opening closed` (since 1.28.0 - a window or a door of a room left open while it is cold outside, an alarm, and its end; published by heating-service, the subject is the opening sensor), `driveway gate open long` and `driveway gate closed` (since 1.29.0 - the driveway gate left open for long, the one alarm of that gate whoever is or is not at home, and its end; published by gate-service, the subject is the driveway `gate`, never a garage gate), `load shedding device cut` (since 1.30.0 - a load told as running during a load shedding and cut once its work finished, the loads cut in one pass named together in `devices`, each once an episode; published by energy-service, the subject is the inverter as for the other load shedding events) |
 | `subject` | `String`, 3-50 | required; the name of the device as the registry has it |
 | `deviceId` | `Long`, from 1 | required; the id of the device in the registry |
 | `occurredAt` | `LocalDateTime` | required; a local date-time of the house, like `DeviceEvent.at` |
@@ -478,7 +480,8 @@ notification-service (HAS-472) words them before gate-service publishes them (HA
 (1.24.0, HAS-456): notification-service (HAS-462) words it before safety-service publishes it (HAS-461). And for
 the source `panel` (1.25.0, HAS-480): notification-service (HAS-481) reads it before gate-service publishes it (HAS-483) -
 `GateOpenSource.fromValue` throws on a value it does not know, so an older reader refuses the whole `gate opened`. And for the two events of the driveway gate (1.29.0, HAS-550):
-notification-service (HAS-551) words them before gate-service publishes them (HAS-552..554).
+notification-service (HAS-551) words them before gate-service publishes them (HAS-552..554). And for the load cut
+after its work (1.30.0, HAS-565): notification-service (HAS-566) words it before energy-service publishes it (HAS-567).
 
 ```json
 {"event":"smog warning","subject":"Air quality sensor","deviceId":145,"occurredAt":"2026-11-12T18:20:00",
