@@ -109,10 +109,11 @@ components:
           description: >-
             The devices a load shedding event is about, by the names the household calls them (since 1.27.0,
             HAS-521) - for `load shedding started` the loads cut, for `load shedding device running` the ones still
-            at work that should be switched off by hand, for `load shedding over` the ones switched back on. The
-            publisher names plugs of its own configuration, which are no subject of the registry - so any name of 1
-            to 50 characters, never one refused for being short and the whole message with it. Like every array
-            it starts empty: no devices, or an event of another kind.
+            at work that should be switched off by hand, for `load shedding device cut` (since 1.30.0, HAS-565) the
+            ones told as running that were cut once their work finished, for `load shedding over` the ones switched
+            back on. The publisher names plugs of its own configuration, which are no subject of the registry - so
+            any name of 1 to 50 characters, never one refused for being short and the whole message with it. Like
+            every array it starts empty: no devices, or an event of another kind.
           maxItems: 20
           items:
             type: string
@@ -153,6 +154,11 @@ components:
         `driveway gate open long` (the one alarm - it stands open for long, whoever is or is not at home, with
         `openSince`, its repeats counted in `reminder`, 0 for the first) and `driveway gate closed` (the end of
         that alarm, with `openSince`, `reminder` 0). The driveway gate has no cold and no empty-house event.
+        `load shedding device cut` (since 1.30.0, HAS-565) is the fourth `load shedding ...` event of energy-service,
+        with the same subject: a load named in a `load shedding device running` message of the same episode was cut
+        once its work finished. The loads cut in one pass are named together in `devices`, each load once an
+        episode; a load cut at once (already named by `load shedding started`) or switched off by hand is not told.
+        Like the other `load shedding ...` events it is never repeated and carries `reminder` 0.
       enum:
         - "appliance finished"
         - "appliance reminder"
@@ -174,6 +180,7 @@ components:
         - "room opening closed"
         - "driveway gate open long"
         - "driveway gate closed"
+        - "load shedding device cut"
 
     GateOpenSource:
       type: string

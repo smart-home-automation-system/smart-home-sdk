@@ -24,7 +24,8 @@ public enum HouseholdEvent {
     ROOM_OPENING_OPEN_COLD("room opening open cold"),
     ROOM_OPENING_CLOSED("room opening closed"),
     DRIVEWAY_GATE_OPEN_LONG("driveway gate open long"),
-    DRIVEWAY_GATE_CLOSED("driveway gate closed");
+    DRIVEWAY_GATE_CLOSED("driveway gate closed"),
+    LOAD_SHEDDING_DEVICE_CUT("load shedding device cut");
 
     private String value;
 

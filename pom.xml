@@ -212,6 +212,8 @@
 						<directory>${project.basedir}/src/main/java/cloud/cholewa/home/model</directory>
 					</directories>
 					<configFile>${project.basedir}/formatter.xml</configFile>
+					<!-- LF on every machine (.gitattributes); the default AUTO writes CRLF on Windows -->
+					<lineEnding>LF</lineEnding>
 				</configuration>
 				<executions>
 					<execution>
@@ -230,6 +232,8 @@
 					<removeUnused>true</removeUnused>
 					<staticAfter>true</staticAfter>
 					<treatSamePackageAsUnused>true</treatSamePackageAsUnused>
+					<!-- LF on every machine (.gitattributes); the default AUTO writes CRLF on Windows -->
+					<lineEnding>LF</lineEnding>
 					<directories>
 						<directory>${project.basedir}/src/main/java/cloud/cholewa/home/model</directory>
 					</directories>
