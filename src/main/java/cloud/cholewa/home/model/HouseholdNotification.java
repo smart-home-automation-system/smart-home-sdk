@@ -284,7 +284,7 @@ public class HouseholdNotification {
 
     @Nullable
     @DecimalMin("-60")
-    @DecimalMax("60")
+    @DecimalMax("150")
     @JsonProperty(JSON_PROPERTY_TEMPERATURE)
     @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
     public Double getTemperature() {

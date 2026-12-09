@@ -26,7 +26,9 @@ components:
           $ref: '#/components/schemas/HouseholdEvent'
         subject:
           type: string
-          description: The name of the device as the registry has it - what the household calls it
+          description: >-
+            The name of the device as the registry has it - what the household calls it; for the three
+            `sauna ...` events (since 1.31.0) the sauna itself, `Sauna`, not the name of its probe
           minLength: 3
           maxLength: 50
           example: 'Zmywarka'
@@ -48,7 +50,7 @@ components:
             `load shedding ...` event is never repeated and carries 0. For `room opening open cold` 0 is the first
             message and 1 its first repeat (the publisher stops repeating at 10); `room opening closed` carries 0,
             as `garage gate closed` does. The same for `driveway gate open long` and `driveway gate closed` (since
-            1.29.0).
+            1.29.0). The three `sauna ...` events (since 1.31.0) are never repeated and carry 0.
           minimum: 0
           maximum: 10
         acknowledgePath:
@@ -97,10 +99,13 @@ components:
           type: number
           format: double
           description: >-
-            The temperature outside the house in degrees Celsius (since 1.23.0) - for `garage gate open cold` and
-            (since 1.28.0) `room opening open cold` the reading that made it an alarm; left out for every other event.
+            A temperature in degrees Celsius (since 1.23.0) - outside the house for `garage gate open cold` and
+            (since 1.28.0) `room opening open cold`, the reading that made it an alarm; (since 1.31.0, HAS-589) the
+            cabin of the sauna at the moment of `sauna started`, `sauna ready` and `sauna heating stalled` - so the
+            upper bound is 150 (60 before 1.31.0), well above what a wood-fired cabin reaches. Left out for every other
+            event.
           minimum: -60
-          maximum: 60
+          maximum: 150
           example: 7.5
         room:
           $ref: './home.yaml#/components/schemas/RoomName'
@@ -159,6 +164,12 @@ components:
         once its work finished. The loads cut in one pass are named together in `devices`, each load once an
         episode; a load cut at once (already named by `load shedding started`) or switched off by hand is not told.
         Like the other `load shedding ...` events it is never repeated and carries `reminder` 0.
+        `sauna started`, `sauna ready` and `sauna heating stalled` (since 1.31.0, HAS-589) are published by
+        sauna-service about a session of the sauna - information, none of them an alarm: `sauna started` (the
+        sauna was lit), `sauna ready` (the cabin is hot enough, told once a session) and `sauna heating stalled`
+        (heating, not ready, and no new maximum for long, told once a session). The subject is `Sauna` with the
+        id of the probe of the cabin in the registry, `room` is `sauna` and `temperature` the cabin at the
+        event; never repeated, `reminder` 0.
       enum:
         - "appliance finished"
         - "appliance reminder"
@@ -181,6 +192,9 @@ components:
         - "driveway gate open long"
         - "driveway gate closed"
         - "load shedding device cut"
+        - "sauna started"
+        - "sauna ready"
+        - "sauna heating stalled"
 
     GateOpenSource:
       type: string

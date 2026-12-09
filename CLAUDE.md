@@ -174,6 +174,14 @@ the org's `organization.md`; this file holds what is specific to this repository
   the existing `devices` (the loads cut in one pass together, each once an episode); no new field, `reminder` 0. A
   load cut at once or switched off by hand is not told. notification-service (HAS-566) reads the event before
   energy-service publishes it (HAS-567).
+- **The sauna** (1.31.0, HAS-589, epic HAS-588): `HouseholdEvent` gains `sauna started`, `sauna ready` and
+  `sauna heating stalled` (`SAUNA_STARTED`, `SAUNA_READY`, `SAUNA_HEATING_STALLED`) - information of sauna-service,
+  none an alarm, each told once a session, `reminder` 0. No new field: `subject` `Sauna`, `deviceId` the probe of the
+  cabin in the registry (still required - the owner kept it so, 2026-12-09), `room` `sauna`, `temperature` the cabin at
+  the event. **The upper bound of `temperature` went from 60 to 150** - a widened bound, like `channel` in 1.12.0: a
+  reader on an older version that validates the payload refuses a hotter reading, so it is the same order as for a new
+  event. notification-service (HAS-590) reads the events before sauna-service publishes them; the other publishers are not
+  affected (heating and gate switch over no `HouseholdEvent`, energy-service has a `default`).
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):
