@@ -62,7 +62,8 @@ class HouseholdNotificationAndPushSubscriptionTest {
 
     // What a garage gate left open quotes (HAS-470): since when it is open, in the clock of the house like
     // occurredAt, and for the cold alarm the temperature outside - both optional, the temperature a bounded
-    // decimal (a reading has a fraction).
+    // decimal (a reading has a fraction). Up to 150 since the cabin of the sauna travels in it (HAS-589) - a ready
+    // sauna is above 65, so 60 would refuse the message.
     @Test
     void shouldCarryWhatAnOpenGarageGateQuotesOptionally() throws NoSuchMethodException {
         var openSince = HouseholdNotification.class.getMethod("getOpenSince");
@@ -73,7 +74,7 @@ class HouseholdNotificationAndPushSubscriptionTest {
         assertNull(temperature.getAnnotation(NotNull.class));
         assertEquals(Double.class, temperature.getReturnType());
         assertEquals("-60", temperature.getAnnotation(DecimalMin.class).value());
-        assertEquals("60", temperature.getAnnotation(DecimalMax.class).value());
+        assertEquals("150", temperature.getAnnotation(DecimalMax.class).value());
 
         HouseholdNotification empty = new HouseholdNotification();
         assertNull(empty.getOpenSince());

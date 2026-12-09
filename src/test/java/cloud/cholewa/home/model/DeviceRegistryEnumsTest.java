@@ -99,7 +99,10 @@ class DeviceRegistryEnumsTest {
                 "ROOM_OPENING_CLOSED", "room opening closed",
                 "DRIVEWAY_GATE_OPEN_LONG", "driveway gate open long",
                 "DRIVEWAY_GATE_CLOSED", "driveway gate closed",
-                "LOAD_SHEDDING_DEVICE_CUT", "load shedding device cut"
+                "LOAD_SHEDDING_DEVICE_CUT", "load shedding device cut",
+                "SAUNA_STARTED", "sauna started",
+                "SAUNA_READY", "sauna ready",
+                "SAUNA_HEATING_STALLED", "sauna heating stalled"
             ),
             namesAndValues(HouseholdEvent.values(), HouseholdEvent::getValue)
         );
