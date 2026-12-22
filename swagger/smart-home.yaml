@@ -89,3 +89,11 @@ components:
       $ref: './calendar.yaml#/components/schemas/CalendarDay'
     DayType:
       $ref: './calendar.yaml#/components/schemas/DayType'
+
+    # ======== Waste Collection Models ========
+    WasteFraction:
+      $ref: './waste.yaml#/components/schemas/WasteFraction'
+    WasteCollectionEntry:
+      $ref: './waste.yaml#/components/schemas/WasteCollectionEntry'
+    WasteCollection:
+      $ref: './waste.yaml#/components/schemas/WasteCollection'

@@ -2,7 +2,7 @@
 
 Shared domain and API models of the Smart Home Automation System: room names, device types,
 Eaton configuration, RabbitMQ payloads, the household registry, the device registry, the
-calendar. A **model-only** library - no
+calendar, the waste collections. A **model-only** library - no
 Spring, no logic. Organization-wide rules (who writes code, branches, reviews, releases) are in
 the org's `organization.md`; this file holds what is specific to this repository.
 
@@ -10,7 +10,7 @@ the org's `organization.md`; this file holds what is specific to this repository
 
 - **The source of truth is `swagger/`**, not `src/main/java`. One schema file per domain
   (`home.yaml`, `device-commons.yaml`, `eaton.yaml`, `rabbit.yaml`, `household.yaml`,
-  `device-registry.yaml`, `calendar.yaml`, `device-events.yaml`, `household-notification.yaml`);
+  `device-registry.yaml`, `calendar.yaml`, `device-events.yaml`, `household-notification.yaml`, `waste.yaml`);
   `smart-home.yaml` aggregates them and is the only file the generator reads. **A schema that
   is not referenced from `smart-home.yaml` generates nothing** - `shelly.yaml` is such a file
   today, and so are single schemas inside the others (marked `# not used`).
@@ -182,6 +182,14 @@ the org's `organization.md`; this file holds what is specific to this repository
   reader on an older version that validates the payload refuses a hotter reading, so it is the same order as for a new
   event. notification-service (HAS-590) reads the events before sauna-service publishes them; the other publishers are not
   affected (heating and gate switch over no `HouseholdEvent`, energy-service has a `default`).
+- **The waste collections** (1.32.0, HAS-623, epic HAS-622): `WasteFraction` (`mixed`, `selective` - paper, glass,
+  metals and plastics as one fraction, as the leaflet shows it - `bio`, `bulky`, `textiles`, `christmas trees`), the
+  written day `WasteCollectionEntry` (`date`, `fractions` 1-6) and the served day `WasteCollection` (the same plus the
+  optional server marks `putOutAt`, `putOutBy`, `advanceRemindedAt`, `eveningRemindedAt`), in `waste.yaml`. Two models,
+  not one with read-only marks: a written day carries no mark, so a rewrite of the year cannot touch a confirmation or a
+  reminder. No mark has a default - a missing one is unknown, never "not done". `fractions` is a list (no
+  `uniqueItems`); database-service refuses a repeated value. New types only, so no reader of a registry moved; a new
+  fraction later is read by database-service, notification-service and the dashboard before a day is stored with it.
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):
