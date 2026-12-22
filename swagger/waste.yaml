@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Waste collections
+  description: >-
+    Models of the waste collections of the house - the yearly schedule of the collection company, kept by
+    database-service, the reminders of notification-service and the "put out" confirmation of the dashboard
+  version: 1.0.0
+
+paths: {}
+
+components:
+  schemas:
+    WasteFraction:
+      type: string
+      description: >-
+        What the collection company takes on a collection day (since 1.32.0, HAS-623, epic HAS-622) - as the legend
+        of its yearly leaflet shows it. `selective` is paper, glass, metals and plastics together: the company
+        collects them on one day and the leaflet shows them as one fraction. `bulky` and `textiles` are the unusual
+        collections, announced a weekend ahead; `christmas trees` rides on a regular day. A new value is not additive
+        for a reader of the schedule: database-service, notification-service and the dashboard take it first, and no
+        day is stored with it before.
+      enum:
+        - "mixed"
+        - "selective"
+        - "bio"
+        - "bulky"
+        - "textiles"
+        - "christmas trees"
+
+    WasteCollectionEntry:
+      type: object
+      description: >-
+        One collection day of a schedule as it is written (since 1.32.0, HAS-623) - the body of the write of a whole
+        year to database-service. The day and what is collected on it; the marks of the day are the server's and
+        never written with it. A list, not a set: database-service refuses a fraction repeated on a day.
+      required:
+        - date
+        - fractions
+      properties:
+        date:
+          type: string
+          format: date
+          description: The day of the collection, a local date of the house
+        fractions:
+          type: array
+          description: What is collected that day, 1 to 6 fractions, each once
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/WasteFraction'
+          example: ['mixed', 'selective', 'bio']
+
+    WasteCollection:
+      type: object
+      description: >-
+        One collection day as database-service serves it (since 1.32.0, HAS-623): the day, what is collected, and the
+        marks set on it - who confirmed the bins were put out and when, and when each of the two reminders of
+        notification-service was taken by a recipient. No mark has a default: one not set yet is left out of the
+        JSON, and a reader never takes a missing mark as "not done" - it is unknown, as with a server too old to
+        serve it.
+      required:
+        - date
+        - fractions
+      properties:
+        date:
+          type: string
+          format: date
+          description: The day of the collection, a local date of the house
+        fractions:
+          type: array
+          description: What is collected that day, 1 to 6 fractions, each once
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/WasteFraction'
+          example: ['mixed', 'selective', 'bio']
+        putOutAt:
+          type: string
+          format: date-time
+          description: >-
+            When a member confirmed the bins were put out, in the local time of the house; left out until then. The
+            first confirmation stays. Set by the server
+        putOutBy:
+          type: string
+          description: Who confirmed it - the name of a member of the registry; left out until then. Set by the server
+          minLength: 3
+          maxLength: 50
+        advanceRemindedAt:
+          type: string
+          format: date-time
+          description: >-
+            When the advance reminder (days ahead, to plan) was taken by at least one recipient, in the local time of
+            the house; left out until then - it is sent once. Set by the server on the call of notification-service
+        eveningRemindedAt:
+          type: string
+          format: date-time
+          description: >-
+            When the evening reminder (the day before) was taken by at least one recipient, in the local time of the
+            house; left out until then - it is sent once. Set by the server on the call of notification-service

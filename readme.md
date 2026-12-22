@@ -17,7 +17,7 @@
 Shared domain and API models for the smart-home-automation-system services. The model
 classes (`cloud.cholewa.home.model`) are generated at build time from the OpenAPI schemas
 in [`swagger/`](swagger/) (`smart-home.yaml` aggregates the home, device-commons, Eaton,
-RabbitMQ, household, device-registry, calendar, device-events and household-notification schemas) and cover room names, device vendors/types, Eaton gateway
+RabbitMQ, household, device-registry, calendar, device-events, household-notification and waste schemas) and cover room names, device vendors/types, Eaton gateway
 configuration and datagram replies, RabbitMQ message payloads such as `TemperatureMessage`,
 and the household registry (`HouseholdMember` with its Wi-Fi devices, `MemberPhoneDetails`,
 and with its role, rooms and permissions - `MemberRole`, `MemberPermission`), and - since
@@ -52,11 +52,13 @@ published by gate-service and read first by notification-service, and - since 1.
 load cut after its work during a load shedding (`HouseholdEvent.LOAD_SHEDDING_DEVICE_CUT`), published by
 energy-service and read first by notification-service, and - since 1.31.0 - the household events of the sauna
 (`HouseholdEvent.SAUNA_STARTED`, `SAUNA_READY`, `SAUNA_HEATING_STALLED`), published by sauna-service and read first
-by notification-service.
+by notification-service, and - since 1.32.0 - the waste collections of the house (`WasteFraction`, the written day
+`WasteCollectionEntry` and the served day `WasteCollection` with its marks), kept by database-service, reminded by
+notification-service and shown by the dashboard.
 
 Current consumers: `aircon-service`, `amx-service`, `appliance-service`, `blinds-service`, `boiler-service`,
 `database-service`, `energy-service`, `gate-service`, `heating-service`, `light-service`, `notification-service`,
-`media-service`, `presence-service`, `shelly-cloud-service`, `water-service`, `weather-service`.
+`media-service`, `presence-service`, `sauna-service`, `shelly-cloud-service`, `water-service`, `weather-service`.
 
 ## Installation
 
@@ -67,7 +69,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>smart-home-sdk</artifactId>
-    <version>1.31.0</version>
+    <version>1.32.0</version>
 </dependency>
 ```
 
@@ -423,6 +425,52 @@ the name of the holiday, or what the household wrote).
 ```json
 {"date":"2026-11-11","type":"day off","reason":"Independence Day"}
 ```
+
+### Waste collections: the schedule of the collection company
+
+Since 1.32.0 (HAS-623, epic HAS-622) the yearly schedule of the collection company is a list of dated collection days,
+never a recurrence rule - holidays move collections. `database-service` keeps it, `notification-service` reminds the
+recipients of it and the dashboard shows it.
+
+`WasteFraction` - what is collected, JSON as text:
+
+| Constant | JSON | Notes |
+|---|---|---|
+| `MIXED` | `mixed` | the black bin |
+| `SELECTIVE` | `selective` | paper, glass, metals and plastics together - one fraction on the leaflet |
+| `BIO` | `bio` | |
+| `BULKY` | `bulky` | an unusual collection, announced a weekend ahead |
+| `TEXTILES` | `textiles` | an unusual collection, announced a weekend ahead |
+| `CHRISTMAS_TREES` | `christmas trees` | rides on a regular day |
+
+`WasteCollectionEntry` - a day as it is written (the body of the write of a whole year):
+
+| Field | Type | Notes |
+|---|---|---|
+| `date` | `LocalDate` | required; a date of the house |
+| `fractions` | `List<WasteFraction>`, 1-6 | required; a list, not a set - database-service refuses a repeated value |
+
+`WasteCollection` - a day as database-service serves it:
+
+| Field | Type | Notes |
+|---|---|---|
+| `date` | `LocalDate` | required |
+| `fractions` | `List<WasteFraction>`, 1-6 | required |
+| `putOutAt` | `LocalDateTime` | optional; when a member confirmed the bins were put out, house time - the first confirmation stays |
+| `putOutBy` | `String`, 3-50 | optional; who confirmed it, a member of the registry |
+| `advanceRemindedAt` | `LocalDateTime` | optional; when the advance reminder was taken by at least one recipient - sent once |
+| `eveningRemindedAt` | `LocalDateTime` | optional; when the evening reminder was taken by at least one recipient - sent once |
+
+```json
+{"date":"2027-02-08","fractions":["mixed","selective","bio","christmas trees"],"putOutAt":"2027-02-07T19:30:00","putOutBy":"Alice","advanceRemindedAt":"2027-02-06T09:00:00","eveningRemindedAt":"2027-02-07T19:00:00"}
+```
+
+- **No mark has a default**: one not set is left out of the JSON, and a reader never takes a missing mark as "not
+  done" - it is unknown, as with a server too old to serve it.
+- **A written day carries no mark**: confirmations and reminders are the server's and survive a rewrite of the year.
+- **New types only** - no reader of a registry moves for them. A new `WasteFraction` later is not additive for the
+  readers of the schedule: database-service, notification-service and the dashboard take it before a day is stored
+  with it.
 
 ### Device event: what a device of the AMX system reported
 
