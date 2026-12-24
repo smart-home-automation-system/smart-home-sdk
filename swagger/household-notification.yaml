@@ -40,7 +40,9 @@ components:
         occurredAt:
           type: string
           format: date-time
-          description: When it happened, in the local time of the house
+          description: >-
+            When it happened, in the local time of the house - for `rain over` (since 1.33.0) the last rise of the
+            rain gauge, not the moment the end was recognised
         reminder:
           type: integer
           description: >-
@@ -50,7 +52,8 @@ components:
             `load shedding ...` event is never repeated and carries 0. For `room opening open cold` 0 is the first
             message and 1 its first repeat (the publisher stops repeating at 10); `room opening closed` carries 0,
             as `garage gate closed` does. The same for `driveway gate open long` and `driveway gate closed` (since
-            1.29.0). The three `sauna ...` events (since 1.31.0) are never repeated and carry 0.
+            1.29.0). The three `sauna ...` events (since 1.31.0) are never repeated and carry 0. The same
+            for `rain started`, `rain over` and `room opening open rain` (since 1.33.0).
           minimum: 0
           maximum: 10
         acknowledgePath:
@@ -93,8 +96,9 @@ components:
             Since when the gate or the opening of a room is open, in the local time of the house (since
             1.23.0) - for the three `garage gate open ...` events and `garage gate closed`, (since 1.28.0) for
             `room opening open cold` and `room opening closed`, and (since 1.29.0) for `driveway gate open long`
-            and `driveway gate closed` (how long it stood open is told from it and `occurredAt`); left out for
-            every other event.
+            and `driveway gate closed` (how long it stood open is told from it and `occurredAt`). For `rain over`
+            (since 1.33.0, HAS-635) the start of the rain, not of an opening - how long it rained is told the same
+            way. Left out for every other event.
         temperature:
           type: number
           format: double
@@ -117,14 +121,35 @@ components:
             at work that should be switched off by hand, for `load shedding device cut` (since 1.30.0, HAS-565) the
             ones told as running that were cut once their work finished, for `load shedding over` the ones switched
             back on. The publisher names plugs of its own configuration, which are no subject of the registry - so
-            any name of 1 to 50 characters, never one refused for being short and the whole message with it. Like
-            every array it starts empty: no devices, or an event of another kind.
+            any name of 1 to 50 characters, never one refused for being short and the whole message with it. For
+            `rain started` (since 1.33.0, HAS-635) the watched opening sensors that are open, read together with
+            `openingsKnown`. Like every array it starts empty and an empty one is left out of the JSON, so an empty
+            and a missing list are the same to a reader: no devices, or an event of another kind.
           maxItems: 20
           items:
             type: string
             minLength: 1
             maxLength: 50
           example: ['Czajnik', 'Pralka']
+        rainfall:
+          type: number
+          format: double
+          description: >-
+            The rain that fell in mm (since 1.33.0, HAS-635) - for `rain over` the amount of the whole episode; left
+            out for every other event, and when the amount is not known.
+          minimum: 0
+          maximum: 1000
+          example: 2.3
+        openingsKnown:
+          type: boolean
+          description: >-
+            Whether the state of the watched openings was read (since 1.33.0, HAS-635) - for `rain started`: `true` -
+            it was, and `devices` names the ones that are open, so without `devices` all of them are closed; `false` -
+            it could not be read; left out - nothing is said about them. A single opening whose state is unknown
+            although the read succeeded is named in `devices` too, marked by the publisher, never left out as if it
+            were closed. It has no default, because a missing one must never read as closed or as not readable. Left
+            out for every other event.
+          example: true
 
     HouseholdEvent:
       type: string
@@ -170,6 +195,13 @@ components:
         (heating, not ready, and no new maximum for long, told once a session). The subject is `Sauna` with the
         id of the probe of the cabin in the registry, `room` is `sauna` and `temperature` the cabin at the
         event; never repeated, `reminder` 0.
+        `rain started`, `rain over` and `room opening open rain` (since 1.33.0, HAS-635) are published by
+        weather-service from the rain gauge of the weather station. The subject of the first two is the station of the
+        registry: `rain started` (an episode of rain began at `occurredAt`; `openingsKnown` and `devices` say which
+        watched openings are open) and `rain over` (it ended, `occurredAt` the last rise of the gauge, `openSince` the
+        start of the rain and `rainfall` the amount). `room opening open rain` is an opening found open while it
+        rains - the subject is the sensor of the registry and `room` names its room; it is told apart from
+        `room opening open cold` and has no closing event. All three are never repeated and carry `reminder` 0.
       enum:
         - "appliance finished"
         - "appliance reminder"
@@ -195,6 +227,9 @@ components:
         - "sauna started"
         - "sauna ready"
         - "sauna heating stalled"
+        - "rain started"
+        - "rain over"
+        - "room opening open rain"
 
     GateOpenSource:
       type: string

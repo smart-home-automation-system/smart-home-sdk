@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -18,7 +19,10 @@ import java.lang.reflect.AnnotatedParameterizedType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The payload of the household category of notification-service and the push subscription of
@@ -32,7 +36,7 @@ class HouseholdNotificationAndPushSubscriptionTest {
     void shouldPublishTheseJsonPropertiesOfANotificationAndNoOther() {
         assertEquals(
             Set.of("event", "subject", "deviceId", "occurredAt", "reminder", "acknowledgePath", "member", "pm10", "pm25",
-                "source", "openSince", "temperature", "room", "devices"),
+                "source", "openSince", "temperature", "room", "devices", "rainfall", "openingsKnown"),
             JsonProperties.of(HouseholdNotification.class)
         );
     }
@@ -106,6 +110,55 @@ class HouseholdNotificationAndPushSubscriptionTest {
             .getAnnotation(Size.class);
         assertEquals(1, item.min());
         assertEquals(50, item.max());
+    }
+
+    // How much it rained (HAS-635): optional, a bounded decimal in mm.
+    @Test
+    void shouldCarryTheRainfallOptionally() throws NoSuchMethodException {
+        var rainfall = HouseholdNotification.class.getMethod("getRainfall");
+
+        assertNull(rainfall.getAnnotation(NotNull.class));
+        assertEquals(Double.class, rainfall.getReturnType());
+        assertEquals("0", rainfall.getAnnotation(DecimalMin.class).value());
+        assertEquals("1000", rainfall.getAnnotation(DecimalMax.class).value());
+        assertNull(new HouseholdNotification().getRainfall());
+    }
+
+    // Whether the watched openings could be read when the rain started (HAS-635): a Boolean without a default, so
+    // that "nothing said" is neither "read" nor "not readable" - also through the builder.
+    @Test
+    void shouldLeaveOpeningsKnownUnsaidUnlessItWasSent() throws NoSuchMethodException {
+        var openingsKnown = HouseholdNotification.class.getMethod("getOpeningsKnown");
+
+        assertNull(openingsKnown.getAnnotation(NotNull.class));
+        assertEquals(Boolean.class, openingsKnown.getReturnType());
+        assertNull(new HouseholdNotification().getOpeningsKnown());
+        assertNull(HouseholdNotification.builder().build().getOpeningsKnown());
+    }
+
+    static Stream<HouseholdNotification> rainWithoutAnOpenOpening() {
+        return Stream.of(
+            new HouseholdNotification().openingsKnown(true),
+            new HouseholdNotification().openingsKnown(true).devices(List.of()),
+            HouseholdNotification.builder().openingsKnown(true).devices(List.of()).build(),
+            HouseholdNotification.builder().openingsKnown(true).build()
+        );
+    }
+
+    // "All closed" is openingsKnown true without devices (HAS-635). An empty list is allowed (no lower bound) and
+    // left out of the JSON, so the list alone cannot tell it from "nothing said" - openingsKnown does, however the
+    // publisher built the message.
+    @ParameterizedTest
+    @MethodSource("rainWithoutAnOpenOpening")
+    void shouldTellAllOpeningsClosedFromNothingSaidByOpeningsKnown(HouseholdNotification allClosed)
+        throws NoSuchMethodException {
+        assertEquals(0, HouseholdNotification.class.getMethod("getDevices").getAnnotation(Size.class).min());
+        assertEquals(
+            JsonInclude.Include.NON_EMPTY, HouseholdNotification.class.getAnnotation(JsonInclude.class).value()
+        );
+
+        assertTrue(allClosed.getDevices() == null || allClosed.getDevices().isEmpty());
+        assertEquals(Boolean.TRUE, allClosed.getOpeningsKnown());
     }
 
     // Who acknowledged it (HAS-347): optional, a name of the household registry with its bounds.

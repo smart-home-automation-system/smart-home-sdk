@@ -28,7 +28,10 @@ public enum HouseholdEvent {
     LOAD_SHEDDING_DEVICE_CUT("load shedding device cut"),
     SAUNA_STARTED("sauna started"),
     SAUNA_READY("sauna ready"),
-    SAUNA_HEATING_STALLED("sauna heating stalled");
+    SAUNA_HEATING_STALLED("sauna heating stalled"),
+    RAIN_STARTED("rain started"),
+    RAIN_OVER("rain over"),
+    ROOM_OPENING_OPEN_RAIN("room opening open rain");
 
     private String value;
 

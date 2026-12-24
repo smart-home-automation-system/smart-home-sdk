@@ -54,7 +54,9 @@ energy-service and read first by notification-service, and - since 1.31.0 - the 
 (`HouseholdEvent.SAUNA_STARTED`, `SAUNA_READY`, `SAUNA_HEATING_STALLED`), published by sauna-service and read first
 by notification-service, and - since 1.32.0 - the waste collections of the house (`WasteFraction`, the written day
 `WasteCollectionEntry` and the served day `WasteCollection` with its marks), kept by database-service, reminded by
-notification-service and shown by the dashboard.
+notification-service and shown by the dashboard, and - since 1.33.0 - the household events of the rain
+(`HouseholdEvent.RAIN_STARTED`, `RAIN_OVER`, `ROOM_OPENING_OPEN_RAIN`, `HouseholdNotification.rainfall` /
+`openingsKnown`), published by weather-service and read first by notification-service.
 
 Current consumers: `aircon-service`, `amx-service`, `appliance-service`, `blinds-service`, `boiler-service`,
 `database-service`, `energy-service`, `gate-service`, `heating-service`, `light-service`, `notification-service`,
@@ -69,7 +71,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>smart-home-sdk</artifactId>
-    <version>1.32.0</version>
+    <version>1.33.0</version>
 </dependency>
 ```
 
@@ -503,18 +505,21 @@ channel, SMS and Web Push. **No text travels in the payload.**
 
 | Field | Type | Notes |
 |---|---|---|
-| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector), `load shedding started`, `load shedding device running` and `load shedding over` (since 1.27.0 - the loads kept off while the house runs on the battery, published by energy-service; the subject is the inverter that tells the grid), `room opening open cold` and `room opening closed` (since 1.28.0 - a window or a door of a room left open while it is cold outside, an alarm, and its end; published by heating-service, the subject is the opening sensor), `driveway gate open long` and `driveway gate closed` (since 1.29.0 - the driveway gate left open for long, the one alarm of that gate whoever is or is not at home, and its end; published by gate-service, the subject is the driveway `gate`, never a garage gate), `load shedding device cut` (since 1.30.0 - a load told as running during a load shedding and cut once its work finished, the loads cut in one pass named together in `devices`, each once an episode; published by energy-service, the subject is the inverter as for the other load shedding events), `sauna started`, `sauna ready` and `sauna heating stalled` (since 1.31.0 - the sauna lit, the cabin hot enough, and its heating stalled before it got ready; information, none of them an alarm, each told once a session and never repeated; published by sauna-service, the subject is `Sauna` with the id of the probe of the cabin in the registry, `room` is `sauna` and `temperature` the cabin at the event) |
+| `event` | `HouseholdEvent` | required: `appliance finished`, `appliance reminder`, `appliance acknowledged`, `smog warning` and `smog over` (since 1.21.0 - the start and the end of an episode of bad air outside, published by weather-service; the subject is the air quality sensor), `doorbell ringing` and `gate opened` (since 1.22.0 - a ring at the gate and an opening of the gate, published by gate-service; the subject of a ring is the `intercom`, of an opening the `gate`), `garage gate open cold`, `garage gate open empty house`, `garage gate open long` and `garage gate closed` (since 1.23.0 - a garage gate left open while it is cold outside or while nobody is at home, both alarms, or simply for long, a warning, and the end of any of them; published by gate-service, the subject is the garage `gate`), `fire alarm` and `fire alarm over` (since 1.24.0 - the start and the end of an alarm of a smoke, CO or heat detector, published by safety-service; the subject is the detector), `load shedding started`, `load shedding device running` and `load shedding over` (since 1.27.0 - the loads kept off while the house runs on the battery, published by energy-service; the subject is the inverter that tells the grid), `room opening open cold` and `room opening closed` (since 1.28.0 - a window or a door of a room left open while it is cold outside, an alarm, and its end; published by heating-service, the subject is the opening sensor), `driveway gate open long` and `driveway gate closed` (since 1.29.0 - the driveway gate left open for long, the one alarm of that gate whoever is or is not at home, and its end; published by gate-service, the subject is the driveway `gate`, never a garage gate), `load shedding device cut` (since 1.30.0 - a load told as running during a load shedding and cut once its work finished, the loads cut in one pass named together in `devices`, each once an episode; published by energy-service, the subject is the inverter as for the other load shedding events), `sauna started`, `sauna ready` and `sauna heating stalled` (since 1.31.0 - the sauna lit, the cabin hot enough, and its heating stalled before it got ready; information, none of them an alarm, each told once a session and never repeated; published by sauna-service, the subject is `Sauna` with the id of the probe of the cabin in the registry, `room` is `sauna` and `temperature` the cabin at the event), `rain started`, `rain over` and `room opening open rain` (since 1.33.0 - an episode of rain began, it ended, and an opening found open while it rains; published by weather-service, the subject of the first two is the weather station, of the third the opening sensor; never repeated) |
 | `subject` | `String`, 3-50 | required; the name of the device as the registry has it - for a `sauna ...` event (since 1.31.0) `Sauna`, not the name of its probe |
 | `deviceId` | `Long`, from 1 | required; the id of the device in the registry |
-| `occurredAt` | `LocalDateTime` | required; a local date-time of the house, like `DeviceEvent.at` |
+| `occurredAt` | `LocalDateTime` | required; a local date-time of the house, like `DeviceEvent.at`; for `rain over` (since 1.33.0) the last rise of the rain gauge |
 | `reminder` | `Integer`, 0-10 | required; the reminders before this message - 0 for `appliance finished`, and for `appliance acknowledged` the number that had been sent; for a `garage gate open ...` event, `room opening open cold` and `driveway gate open long` 0 is the first message and 1 its first repeat, so its publisher stops repeating at 10; their closing events carry 0 |
 | `acknowledgePath` | `String`, up to 200 | optional; the path of the application where the household acknowledges it - segments of letters, digits, `-` and `_` only, so no host, `//`, `..` or query |
 | `member` | `String`, 3-50 | optional (since 1.14.0); the household member who did it, by their registry name - for `appliance acknowledged` who acknowledged it in the application. Information for the message, not a proof of the chore |
 | `pm10`, `pm25` | `Integer`, from 0 | optional (since 1.21.0); the PM10 and PM2.5 outside in ug/m3 the smog message quotes - the reading that opened the episode for `smog warning`, the one that closed it for `smog over`; left out for every other event |
 | `source` | `GateOpenSource` | optional (since 1.22.0); where the gate was opened from - `screen` (the indoor screen of the intercom), `dashboard` (the application, with the `member` who opened it) or `panel` (the entrance panel at the door, since 1.25.0); for `gate opened` only |
-| `openSince` | `LocalDateTime` | optional (since 1.23.0); since when the gate or the opening is open, a local date-time of the house - for the `garage gate open ...` events and `garage gate closed`, `room opening open cold` / `room opening closed` (since 1.28.0) and `driveway gate open long` / `driveway gate closed` (since 1.29.0); left out for every other event |
+| `openSince` | `LocalDateTime` | optional (since 1.23.0); since when the gate or the opening is open, a local date-time of the house - for the `garage gate open ...` events and `garage gate closed`, `room opening open cold` / `room opening closed` (since 1.28.0) and `driveway gate open long` / `driveway gate closed` (since 1.29.0); for `rain over` (since 1.33.0) the start of the rain; left out for every other event |
 | `temperature` | `Double`, -60 to 150 | optional (since 1.23.0); in degrees Celsius - outside, the reading that made `garage gate open cold` and `room opening open cold` an alarm; the cabin of the sauna at the moment of a `sauna ...` event (since 1.31.0, which raised the upper bound from 60 to 150); left out for every other event |
 | `room` | `RoomName` | optional (since 1.24.0); the room of the detector of a `fire alarm` / `fire alarm over`, so that notification-service words it without reading the registry; also the room of the opening sensor of a `room opening ...` event (since 1.28.0) and `sauna` for a `sauna ...` event (since 1.31.0); left out for every other event |
+| `devices` | `List<String>`, up to 20 of 1-50 | optional (since 1.27.0); the loads of a `load shedding ...` event by the names the household calls them; the open watched openings of `rain started` (since 1.33.0). An empty list is left out of the JSON, so it reads the same as a missing one |
+| `rainfall` | `Double`, 0 to 1000 | optional (since 1.33.0); the rain of the whole episode in mm, for `rain over`; left out for every other event and when it is not known |
+| `openingsKnown` | `Boolean` | optional (since 1.33.0), **no default**; for `rain started`: `true` - the watched openings were read, `devices` names the open ones, and without `devices` all are closed (one whose own state is unknown is named too, marked by the publisher); `false` - they could not be read; missing - nothing is said about them |
 
 ```json
 {"event":"appliance reminder","subject":"Zmywarka","deviceId":64,"occurredAt":"2026-10-23T19:40:00",
@@ -537,7 +542,8 @@ publishes them. **A new event is not additive for a reader with an exhaustive `s
 fails to compile, or meets the value it does not know, until it adds the cases (notification-service). The other
 publishers are not affected - heating-service and gate-service switch over no `HouseholdEvent`, the one `switch` of
 energy-service has a `default` - and take 1.31.0 with their next task. 1.31.0 also raises the upper bound of `temperature` to 150: a reader on an older version that
-validates the payload refuses a hotter reading, so the same order holds.
+validates the payload refuses a hotter reading, so the same order holds. And for the three events of the rain
+(1.33.0, HAS-635): notification-service (HAS-636) words them before weather-service publishes them (HAS-638, HAS-639).
 
 ```json
 {"event":"smog warning","subject":"Air quality sensor","deviceId":145,"occurredAt":"2026-11-12T18:20:00",
@@ -557,6 +563,16 @@ validates the payload refuses a hotter reading, so the same order holds.
 ```json
 {"event":"sauna ready","subject":"Sauna","deviceId":904,"occurredAt":"2026-12-12T19:05:00",
  "reminder":0,"room":"sauna","temperature":65.4}
+```
+
+```json
+{"event":"rain started","subject":"Weather station","deviceId":905,"occurredAt":"2026-12-27T13:05:00",
+ "reminder":0,"devices":["Window left"],"openingsKnown":true}
+```
+
+```json
+{"event":"rain over","subject":"Weather station","deviceId":905,"occurredAt":"2026-12-27T14:15:00",
+ "reminder":0,"openSince":"2026-12-27T13:05:00","rainfall":2.3}
 ```
 
 ```json

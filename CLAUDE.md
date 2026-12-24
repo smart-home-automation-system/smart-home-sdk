@@ -190,6 +190,18 @@ the org's `organization.md`; this file holds what is specific to this repository
   reminder. No mark has a default - a missing one is unknown, never "not done". `fractions` is a list (no
   `uniqueItems`); database-service refuses a repeated value. New types only, so no reader of a registry moved; a new
   fraction later is read by database-service, notification-service and the dashboard before a day is stored with it.
+- **The rain** (1.33.0, HAS-635, epic HAS-630): `HouseholdEvent` gains `rain started`, `rain over` and
+  `room opening open rain` (`RAIN_STARTED`, `RAIN_OVER`, `ROOM_OPENING_OPEN_RAIN`), published by weather-service,
+  `reminder` 0; `HouseholdNotification` the optional `rainfall` (a `Double` in mm, 0 to 1000) and `openingsKnown`
+  (a `Boolean` without a default). `rain started`: `subject` / `deviceId` the station, `occurredAt` the start,
+  `openingsKnown` true with the open watched sensors in `devices`, false when they could not be read, missing when
+  nothing is said. `rain over`: the same subject, `occurredAt` the last rise, `openSince` the start of the rain,
+  `rainfall` the amount. `room opening open rain`: `subject` / `deviceId` the sensor, `room`, `occurredAt`.
+  **"All closed" is `openingsKnown` true and no `devices`**: an empty list is left out of the JSON (the rule below), so
+  `devices` alone never tells it from "nothing said" - a reader asks `openingsKnown` first, and takes a `null` list (the
+  builder) as an empty one; a sensor whose own state is unknown is named in `devices` too, marked by the publisher (the
+  mark counts to the 50 characters of an item). notification-service (HAS-636) reads the events before weather-service
+  publishes them (HAS-638, HAS-639).
 - **Empty collections are omitted from JSON** (`@JsonInclude(NON_EMPTY)` on every class): a
   reader of the JSON treats a missing array as empty.
 - **Bounds belong in the schema** (`required`, `minLength`, `pattern`, `enum`, `uniqueItems`):
