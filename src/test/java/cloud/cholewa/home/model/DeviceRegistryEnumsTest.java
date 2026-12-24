@@ -74,7 +74,7 @@ class DeviceRegistryEnumsTest {
     // the names, and notification-service has to know a value before anybody publishes it.
     // The smog of weather-service since 1.21.0 (HAS-429), the ring and the opening of the gate of
     // gate-service since 1.22.0 (HAS-445), a garage gate left open since 1.23.0 (HAS-470), a fire alarm of
-    // safety-service since 1.24.0 (HAS-456).
+    // safety-service since 1.24.0 (HAS-456), the rain of weather-service since 1.33.0 (HAS-635).
     @Test
     void shouldKnowExactlyTheseHouseholdEvents() {
         assertEquals(
@@ -102,7 +102,10 @@ class DeviceRegistryEnumsTest {
                 "LOAD_SHEDDING_DEVICE_CUT", "load shedding device cut",
                 "SAUNA_STARTED", "sauna started",
                 "SAUNA_READY", "sauna ready",
-                "SAUNA_HEATING_STALLED", "sauna heating stalled"
+                "SAUNA_HEATING_STALLED", "sauna heating stalled",
+                "RAIN_STARTED", "rain started",
+                "RAIN_OVER", "rain over",
+                "ROOM_OPENING_OPEN_RAIN", "room opening open rain"
             ),
             namesAndValues(HouseholdEvent.values(), HouseholdEvent::getValue)
         );

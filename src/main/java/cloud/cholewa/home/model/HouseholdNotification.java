@@ -26,7 +26,8 @@ import lombok.experimental.SuperBuilder;
         HouseholdNotification.JSON_PROPERTY_MEMBER, HouseholdNotification.JSON_PROPERTY_PM10,
         HouseholdNotification.JSON_PROPERTY_PM25, HouseholdNotification.JSON_PROPERTY_SOURCE,
         HouseholdNotification.JSON_PROPERTY_OPEN_SINCE, HouseholdNotification.JSON_PROPERTY_TEMPERATURE,
-        HouseholdNotification.JSON_PROPERTY_ROOM, HouseholdNotification.JSON_PROPERTY_DEVICES})
+        HouseholdNotification.JSON_PROPERTY_ROOM, HouseholdNotification.JSON_PROPERTY_DEVICES,
+        HouseholdNotification.JSON_PROPERTY_RAINFALL, HouseholdNotification.JSON_PROPERTY_OPENINGS_KNOWN})
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @NoArgsConstructor
 @SuperBuilder
@@ -60,6 +61,10 @@ public class HouseholdNotification {
     private RoomName room;
     public static final String JSON_PROPERTY_DEVICES = "devices";
     private List<@Size(min = 1, max = 50) String> devices = new ArrayList<>();
+    public static final String JSON_PROPERTY_RAINFALL = "rainfall";
+    private Double rainfall;
+    public static final String JSON_PROPERTY_OPENINGS_KNOWN = "openingsKnown";
+    private Boolean openingsKnown;
 
     public HouseholdNotification event(HouseholdEvent event) {
         this.event = event;
@@ -343,6 +348,44 @@ public class HouseholdNotification {
         this.devices = devices;
     }
 
+    public HouseholdNotification rainfall(Double rainfall) {
+        this.rainfall = rainfall;
+        return this;
+    }
+
+    @Nullable
+    @DecimalMin("0")
+    @DecimalMax("1000")
+    @JsonProperty(JSON_PROPERTY_RAINFALL)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public Double getRainfall() {
+        return rainfall;
+    }
+
+    @JsonProperty(JSON_PROPERTY_RAINFALL)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public void setRainfall(Double rainfall) {
+        this.rainfall = rainfall;
+    }
+
+    public HouseholdNotification openingsKnown(Boolean openingsKnown) {
+        this.openingsKnown = openingsKnown;
+        return this;
+    }
+
+    @Nullable
+    @JsonProperty(JSON_PROPERTY_OPENINGS_KNOWN)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public Boolean getOpeningsKnown() {
+        return openingsKnown;
+    }
+
+    @JsonProperty(JSON_PROPERTY_OPENINGS_KNOWN)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public void setOpeningsKnown(Boolean openingsKnown) {
+        this.openingsKnown = openingsKnown;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -365,13 +408,15 @@ public class HouseholdNotification {
                 && Objects.equals(this.openSince, householdNotification.openSince)
                 && Objects.equals(this.temperature, householdNotification.temperature)
                 && Objects.equals(this.room, householdNotification.room)
-                && Objects.equals(this.devices, householdNotification.devices);
+                && Objects.equals(this.devices, householdNotification.devices)
+                && Objects.equals(this.rainfall, householdNotification.rainfall)
+                && Objects.equals(this.openingsKnown, householdNotification.openingsKnown);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(event, subject, deviceId, occurredAt, reminder, acknowledgePath, member, pm10, pm25, source,
-                openSince, temperature, room, devices);
+                openSince, temperature, room, devices, rainfall, openingsKnown);
     }
 
     @Override
@@ -392,6 +437,8 @@ public class HouseholdNotification {
         sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
         sb.append("    room: ").append(toIndentedString(room)).append("\n");
         sb.append("    devices: ").append(toIndentedString(devices)).append("\n");
+        sb.append("    rainfall: ").append(toIndentedString(rainfall)).append("\n");
+        sb.append("    openingsKnown: ").append(toIndentedString(openingsKnown)).append("\n");
         sb.append("}");
         return sb.toString();
     }
